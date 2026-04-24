@@ -1,0 +1,7 @@
+<Project>
+
+  <PropertyGroup>
+    <DesignerSandboxEnabled Condition="'$(DesignerSandboxEnabled)' == ''">true</DesignerSandboxEnabled>
+  </PropertyGroup>
+
+</Project>

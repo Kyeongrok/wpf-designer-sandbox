@@ -1,0 +1,47 @@
+<Project>
+
+  <PropertyGroup>
+    <!--
+      Resolve in .targets (not .props) so $(IntermediateOutputPath) is already set by
+      Microsoft.NET.Sdk. Absolute path ensures the generated XAML is placed correctly
+      under obj/, not leaked into the project root where the default <Page> glob would
+      pick it up and cause duplicate-item errors.
+    -->
+    <DesignerSandboxIntermediateDir Condition="'$(DesignerSandboxIntermediateDir)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\$(IntermediateOutputPath)DesignerSandbox\'))</DesignerSandboxIntermediateDir>
+  </PropertyGroup>
+
+  <UsingTask TaskName="DesignerSandbox.TransformSandboxXamlTask"
+             AssemblyFile="$(MSBuildThisFileDirectory)..\tasks\netstandard2.0\DesignerSandbox.dll" />
+
+  <!--
+    Runs before WPF's MarkupCompilePass1. For every @(Page) item marked with %(Sandbox)==true,
+    we rewrite the UserControl-style sandbox XAML into a ResourceDictionary under
+    $(IntermediateOutputPath)DesignerSandbox\, then swap it into @(Page) with the original
+    relative path preserved via %(Link) so the BAML resource URI is identical.
+
+    Hooking BeforeTargets="MarkupCompilePass1" means the XAML designer still sees the source
+    UserControl (good - that's what makes Blend/VS render it), while the compiler only sees
+    the generated ResourceDictionary (good - preserves runtime behavior).
+  -->
+  <Target Name="DesignerSandboxTransformPages"
+          BeforeTargets="MarkupCompilePass1"
+          Condition="'$(DesignerSandboxEnabled)' == 'true'">
+
+    <ItemGroup>
+      <_DesignerSandboxPages Include="@(Page)" Condition="'%(Page.Sandbox)' == 'true'" />
+    </ItemGroup>
+
+    <TransformSandboxXamlTask
+        Condition="'@(_DesignerSandboxPages)' != ''"
+        SandboxPages="@(_DesignerSandboxPages)"
+        OutputDirectory="$(DesignerSandboxIntermediateDir)">
+      <Output TaskParameter="GeneratedPages" ItemName="_DesignerSandboxGeneratedPages" />
+    </TransformSandboxXamlTask>
+
+    <ItemGroup Condition="'@(_DesignerSandboxPages)' != ''">
+      <Page Remove="@(_DesignerSandboxPages)" />
+      <Page Include="@(_DesignerSandboxGeneratedPages)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+
+    <!-- NuGet packaging -->
+    <IsPackable>true</IsPackable>
+    <PackageId>DesignerSandbox</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>kyeongrok.kim</Authors>
+    <Description>Edit WPF CustomControl ResourceDictionary themes as a UserControl in the XAML designer (Blend / VS). Build-time task rewrites the sandbox UserControl into a ResourceDictionary so runtime behavior is unchanged.</Description>
+    <PackageTags>wpf;xaml;customcontrol;blend;designer;resourcedictionary;sandbox</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+
+    <!-- This is a build-only / developer-tooling package -->
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoPackageAnalysis>true</NoPackageAnalysis>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- MSBuild Task references: marked PrivateAssets so they don't flow to consumers -->
+    <PackageReference Include="Microsoft.Build.Framework" Version="17.11.4" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="17.11.4" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <!-- Pack the task DLL under tasks/ and the build/ files at the package root -->
+  <ItemGroup>
+    <None Include="$(OutputPath)\$(AssemblyName).dll"
+          Pack="true"
+          PackagePath="tasks/netstandard2.0/"
+          Visible="false" />
+
+    <None Include="build\DesignerSandbox.props"
+          Pack="true"
+          PackagePath="build/" />
+    <None Include="build\DesignerSandbox.targets"
+          Pack="true"
+          PackagePath="build/" />
+
+    <!-- README shown on NuGet.org; Korean version also packed so in-repo links work -->
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\README.ko.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
